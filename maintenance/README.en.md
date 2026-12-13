@@ -10,7 +10,8 @@ This is a static HTML/CSS/JavaScript site served from the repository root by Git
 | --- | --- |
 | `index.html` | Live homepage: profile, biography, interests, projects, publications, education and employment |
 | `homepage.css` | Layout, colors, typography, portrait framing and responsive styles |
-| `homepage.js` | Theme toggle, animated banner and active navigation |
+| `homepage.js` | Theme, landscape, navigation, figure previews, filters and counts |
+| `assets/moonlit-cosmos.png` | Floral sidebar background |
 | `images/portrait.jpg` | Profile photograph |
 | `images/paper/` | Thumbnails for both projects and publications |
 | `images/institution/` | University, laboratory and company logos |
@@ -28,7 +29,7 @@ Use short lowercase filenames, such as `my-project.jpg`, without spaces. GitHub 
 1. Place the thumbnail at `images/paper/my-project.jpg`.
 2. In `index.html`, find `id="projects"` for selected projects or `id="other-projects"` for other projects.
 3. Insert the complete article below inside that section's `<div class="work-list">`, alongside existing articles. File order determines display order.
-4. Replace the unique ID, image, title, authors, description and every URL. Update the section's displayed count.
+4. Replace the unique ID, image, title, authors, description and URLs. The Other Projects count updates automatically.
 
 Complete selected-project example; replace the example URLs with real destinations:
 
@@ -41,7 +42,6 @@ Complete selected-project example; replace the example URLs with real destinatio
   <div class="work-body">
     <div class="work-kicker">
       <span class="venue">Open-source project</span>
-      <span class="featured-label">SELECTED</span>
     </div>
     <h3><a href="https://example.com/my-project/">My Project: Full Title</a></h3>
     <p class="authors">Author One, <strong>Dengyang Jiang</strong>, Author Three</p>
@@ -54,9 +54,9 @@ Complete selected-project example; replace the example URLs with real destinatio
 </article>
 ```
 
-Remove unavailable resources instead of using placeholder `#` links. To add Paper, Demo or Hugging Face buttons, duplicate a resource-link anchor and change its label and URL. The thumbnail and title usually link to the project website.
+Remove unavailable links. The title opens the project page and the thumbnail opens a larger image. Selected projects show the first four links and put any remaining links under More resources.
 
-For an **other project**, use `class="work-card standard project"`, remove the SELECTED span, and replace the description paragraph with a collapsible summary:
+For an **other project**, use `class="work-card standard project"`, and replace the description paragraph with a collapsible summary:
 
 ```html
 <details class="summary">
@@ -78,17 +78,18 @@ The structure matches a project, with these differences:
 | Venue | An accurate label such as `CVPR, 2027` or `Preprint, 2027` |
 | Authors | Preserve paper order, use `<strong>...</strong>` for your name, and retain equal-contribution `*` markers |
 | Thumbnail/title links | Usually the paper or its project website |
+| Short name below the figure | Set `data-short="D-OPSD"` on a selected paper’s article, or omit the attribute. |
 | Resource links | Paper, Code, Project page, etc.; include only available resources |
 
-Other publications use `class="work-card standard publication"`, omit SELECTED, and use the collapsible details block above. Entries are not sorted automatically: move entire article blocks to change their order.
+For Other Research, use `class="work-card standard publication"` with the details block above. Clicking the title reveals authors, image, description and links. HTML order controls the list. Year filters read the venue text.
 
 ## 4. Selection, ordering, counts and removal
 
-- To feature a work, move its entire article to the appropriate Selected work-list, change `standard` to `featured`, add the SELECTED label and replace the details wrapper with a regular description paragraph.
+- To feature a work, move its entire article to the appropriate Selected work-list, change `standard` to `featured`, replace the details wrapper with a regular description paragraph.
 - To move it to Other, reverse those changes. Move rather than copy to avoid duplicate entries and IDs.
-- **Counts are manual.** For example, change `04` in `<h2>Selected Publications <span>04</span></h2>`. Update every affected section after adding, moving or removing works.
+- **Counts update automatically.** Selected sections omit counts. Other Projects and Other Research count the articles in their lists. Keep `<span class="count" aria-live="polite"></span>` in those two headings. Filters show matches and the total.
 - To delete a work, remove only its complete article. Keep its image if another page still references it.
-- Current selected project: Z-Image. Selected publications, in order: Pixel-Space empirical study, D-OPSD, DMDR and SRA. lbGen is under Other Publications.
+- Current selected project: Z-Image. Selected publications, in order: Pixel-Space empirical study, D-OPSD, DMDR and SRA. lbGen is under Other Research.
 
 ## 5. Add education or work experience
 
@@ -100,7 +101,8 @@ Find `id="experience"` for education or `id="work-experience"` for employment. P
   <div>
     <span class="dates">Sep 2027 — Present</span>
     <h3>My University or Company</h3>
-    <p>Research Intern · My Team</p>
+    <p class="position">Research Intern · My Team</p>
+    <p class="topic">Topic: visual representation and generation</p>
     <p>Mentored by <a href="https://example.com/">Mentor Name</a>.</p>
   </div>
 </div>
@@ -124,9 +126,9 @@ In HTML text, escape `&` as `&amp;` and `<` as `&lt;`. Use `&amp;` for ampersand
 ## 7. Colors, typography and motion
 
 - In homepage.css, `body` defines the light palette and `body.dark` defines the dark palette. Key variables: `--bg` for the page, `--surface` for cards, `--ink` for text, `--accent` for accents, and `--project` / `--paper` for work backgrounds.
-- Banner variables `--banner-*` are near the end of the stylesheet. Animated line and glow colors are in the draw function in homepage.js.
+- The banner is drawn by `drawHills` in `homepage.js`. See `.meadow` in `homepage.css` for the floral sidebar.
 - The top-level `@font-face` declarations load local fonts. `--font-text` selects the text family: TeX Gyre Pagella, a Palatino-style font. Preserve the font license and upstream documentation when redistributing the font files.
-- Initial `<body class="dark">` markup and the `homepage-color-theme` setting in JavaScript establish the night default. A visitor's explicit selection is remembered, so returning light-mode users still see light mode.
+- Initial `<body class="dark homepage">` markup and the `homepage-color-theme` setting in JavaScript establish the night default. A visitor's explicit selection is remembered, so returning light-mode users still see light mode.
 - The animation has a pause button, respects reduced-motion preferences, and stops drawing when outside the viewport or when the page is hidden.
 - Later CSS rules and media queries override earlier ones. Main responsive breakpoints are `max-width:800px` and `max-width:520px`; check these when adjusting typography or dimensions.
 
@@ -138,7 +140,7 @@ From the repository root:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/. Refresh after editing; use a hard refresh if old styles or images remain cached. Check both themes, mobile width, links, images and selected-work counts. Press Ctrl+C in the terminal to stop the server.
+Open http://127.0.0.1:8000/. Refresh after editing; use a hard refresh if old styles or images remain cached. Check both themes, mobile width, links, images and the automatic counts for Other Projects and Other Research. Press Ctrl+C in the terminal to stop the server.
 
 Review changes before committing, and stage only intended files. For example, when adding a single project:
 

@@ -10,7 +10,8 @@
 | --- | --- |
 | `index.html` | 正式首页：个人信息、简介、研究方向、所有项目/论文、教育与工作经历 |
 | `homepage.css` | 首页布局、颜色、字体大小、照片裁切及手机适配 |
-| `homepage.js` | 深浅模式切换、流动背景动画、导航高亮 |
+| `homepage.js` | 日夜模式、月下山景、导航、图片放大、论文目录、筛选与计数 |
+| `assets/moonlit-cosmos.png` | 侧栏花海背景 |
 | `images/portrait.jpg` | 左侧个人照片 |
 | `images/paper/` | Project 和 Publication 的缩略图；两者共用此目录 |
 | `images/institution/` | 学校、实验室、公司的 logo |
@@ -28,7 +29,7 @@
 1. 将图片放到 `images/paper/my-project.jpg`。
 2. 打开 `index.html`，搜索 `id="projects"`（代表项目）或 `id="other-projects"`（其他项目）。
 3. 将下面整个 `<article>...</article>` 插入该 section 内的 `<div class="work-list">`，与现有 article 并列。放在前面就会显示在前面。
-4. 修改唯一 ID、图片、标题、作者、简介、所有链接，并更新 section 标题里的数量。
+4. 修改唯一 ID、图片、标题、作者、简介和所有链接。页面会自动统计其他项目的数量。
 
 以下是代表项目的完整示例，示例链接需替换为自己的真实地址：
 
@@ -41,7 +42,6 @@
   <div class="work-body">
     <div class="work-kicker">
       <span class="venue">Open-source project</span>
-      <span class="featured-label">SELECTED</span>
     </div>
     <h3><a href="https://example.com/my-project/">My Project: Full Title</a></h3>
     <p class="authors">Author One, <strong>Dengyang Jiang</strong>, Author Three</p>
@@ -54,9 +54,9 @@
 </article>
 ```
 
-不存在的资源链接直接删去，不要用 `#` 冒充地址。要新增 Paper、Demo、Hugging Face 等按钮，复制一个资源链接 `<a>` 并修改名称与地址。图片和标题通常都链接到项目主页。
+删去没有对应资源的链接。标题链接到项目主页，点击缩略图可放大查看。代表项目默认展示前四个资源，其他链接收在 More resources 中。
 
-**其他项目**使用 `class="work-card standard project"`，去掉 `SELECTED` 的 span，并将简介改为可展开的形式：
+**其他项目**使用 `class="work-card standard project"`，将简介改为可展开的形式：
 
 ```html
 <details class="summary">
@@ -78,17 +78,18 @@
 | venue | 如 `CVPR, 2027` 或 `Preprint, 2027`，以实际情况为准 |
 | 作者 | 按论文顺序填写，用 `<strong>...</strong>` 高亮本人，等贡献保留 `*` |
 | 图片与标题链接 | 通常链接论文或项目页面 |
+| 图片下的简称 | 在代表论文的 article 上加 `data-short="D-OPSD"`。如不需要简称，可省略此属性。 |
 | 资源链接 | Paper、Code、Project page 等，仅保留真实存在的资源 |
 
-其他论文用 `class="work-card standard publication"`，不显示 SELECTED，并使用上述 `<details>` 收起简介。新建的条目不会自动排序，直接调整 article 在文件中的顺序即可。
+其他论文用 `class="work-card standard publication"`，简介沿用上面的 details 结构。默认只显示会议、年份和标题。单击标题可展开整篇条目。页面按 HTML 顺序排列，年份筛选从 venue 中读取。
 
 ## 4. 代表作、排序、数量与删除
 
-- 从「其他」升为代表作：将整个 article 移入相应 Selected 栏目的 work-list，把 `standard` 改为 `featured`，加上 SELECTED 标签，将 details 简介改为普通 description 段落。
+- 从「其他」升为代表作：将整个 article 移入相应 Selected 栏目的 work-list，把 `standard` 改为 `featured`，将 details 简介改为普通 description 段落。
 - 从代表作降为「其他」：反向操作。请移动而非复制，避免重复作品及重复 ID。
-- **数量需手动更新**：例如 `<h2>Selected Publications <span>04</span></h2>` 中的 `04`。新增、移组或删除后，更新所有受影响栏目。
+- **数量自动更新。** Selected 栏目不显示数量。Other Projects 和 Other Research 统计各自 work-list 下的 article。保留标题里的空 `<span class="count" aria-live="polite"></span>`。搜索或筛选时显示匹配数和总数。
 - 删除条目：只删除对应的 `<article>...</article>`。图片若仍被其他页面引用，应保留。
-- 当前代表项目为 Z-Image；代表论文依次为 Pixel-Space empirical study、D-OPSD、DMDR、SRA。lbGen 位于 Other Publications。
+- 当前代表项目为 Z-Image；代表论文依次为 Pixel-Space empirical study、D-OPSD、DMDR、SRA。lbGen 位于 Other Research。
 
 ## 5. 如何增加 Education / Work Experience
 
@@ -100,7 +101,8 @@
   <div>
     <span class="dates">Sep 2027 — Present</span>
     <h3>My University or Company</h3>
-    <p>Research Intern · My Team</p>
+    <p class="position">Research Intern · My Team</p>
+    <p class="topic">Topic: visual representation and generation</p>
     <p>Mentored by <a href="https://example.com/">Mentor Name</a>.</p>
   </div>
 </div>
@@ -124,9 +126,9 @@ HTML 中普通文本的 `&` 写为 `&amp;`，`<` 写为 `&lt;`。URL 查询参�
 ## 7. 调整配色、字体和动画
 
 - `homepage.css` 的 `body` 定义浅色变量，`body.dark` 定义深色变量。背景看 `--bg`，卡片看 `--surface`，正文看 `--ink`，强调色看 `--accent`，项目/论文底色看 `--project` / `--paper`。
-- banner 的颜色变量位于 CSS 后部的 `--banner-*`。动画线条和光晕颜色在 `homepage.js` 的 draw 函数中。
+- 山景在 `homepage.js` 的 `drawHills` 函数中绘制。侧栏花海样式见 `homepage.css` 中的 `.meadow`。
 - 字体通过 CSS 顶部 `@font-face` 本地加载，正文族在 `--font-text` 中；当前为 TeX Gyre Pagella，属 Palatino 风格。分发字体时保留 `assets/fonts/` 内许可和上游说明。
-- 初始 HTML 的 `<body class="dark">` 与 JS 中 `homepage-color-theme` 共同控制默认夜间模式。访客手动切换后会记住偏好，浅色用户再次打开仍会看到浅色，这是预期行为。
+- 初始 HTML 的 `<body class="dark homepage">` 与 JS 中 `homepage-color-theme` 共同控制默认夜间模式。访客手动切换后会记住偏好，浅色用户再次打开仍会看到浅色，这是预期行为。
 - 动画可以通过页面按钮暂停，会尊重系统减少动态效果设置，并在离开视口或隐藏页面时停止绘制。
 - 改字体尺寸时注意 CSS 后部与 media query 的覆盖规则；手机布局主要在 `max-width:800px` 和 `max-width:520px` 中。
 
@@ -138,7 +140,7 @@ HTML 中普通文本的 `&` 写为 `&amp;`，`<` 写为 `&lt;`。URL 查询参�
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-打开 [本地首页](http://127.0.0.1:8000/)。修改后刷新；若旧 CSS/图片仍被缓存，用强制刷新。检查深浅模式、手机宽度、作品链接、图片及代表作数量。终端按 Ctrl+C 停止服务器。
+打开 [本地首页](http://127.0.0.1:8000/)。修改后刷新；若旧 CSS/图片仍被缓存，用强制刷新。检查深浅模式、手机宽度、作品链接、图片及其他项目及论文的自动计数。终端按 Ctrl+C 停止服务器。
 
 提交前先检查变更，只暂存本次真正需要发布的文件。例如只新增一个项目时：
 
