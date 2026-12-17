@@ -269,19 +269,23 @@ function prepare(item){
     const sym=txt.startsWith('Paper')?'paper':txt.startsWith('Project')?'project':txt.startsWith('Code')?'code':''
     if(sym)a.insertAdjacentHTML('afterbegin',icon(sym))
   })
-  if(item.parentElement===publications){
+  if(item.parentElement===publications||item.parentElement===projects){
     const summary=$('.summary',item)
     if(summary)summary.open=true
     const row=tag('button','index-row')
-    const venue=tag('span','index-venue'), [conf,date]=$('.venue',item).textContent.split(', ')
-    venue.append(conf)
-    if(date)venue.append(tag('span','sep',', '),document.createElement('br'),date)
+    const label=$('.venue',item)?.textContent||''
+    const venue=tag('span','index-venue',label)
+    const dated=label.match(/^(.+), (20\d\d)$/)
+    if(dated){
+      venue.textContent=dated[1]
+      venue.append(tag('span','sep',', '),document.createElement('br'),dated[2])
+    }
     row.append(venue,tag('span','',title.textContent))
     row.insertAdjacentHTML('beforeend',icon('plus'))
     row.setAttribute('aria-expanded','false')
     row.onclick=()=>{
       setOpen(item,!item.classList.contains('opened'))
-      updateExpandButton()
+      if(item.parentElement===publications)updateExpandButton()
       if(row.getBoundingClientRect().top<65)jump(item,78)
     }
     item.prepend(row)
@@ -333,7 +337,9 @@ const observer=new MutationObserver(syncLists)
 for(const list of [projects,publications])observer.observe(list,{childList:true})
 function openTarget(){
   const target=document.getElementById(location.hash.slice(1))
-  if(other.includes(target)){
+  if(target?.parentElement===projects){
+    setOpen(target,true)
+  }else if(other.includes(target)){
     if(target.hidden){input.value=year.value='';filter()}
     setOpen(target,true);updateExpandButton()
   }

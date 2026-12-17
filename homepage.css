@@ -1185,16 +1185,18 @@ body.homepage #other-publications{
   & .search input{background:none;border:none;padding:6px 0;font:inherit;color:var(--ink);width:100%;min-width:0}
   & .search input::placeholder{color:var(--muted)}
   & select,& button:not(.index-row){background:none;border:1px solid var(--line);color:var(--accent);border-radius:5px;font:inherit;padding:5px 9px;cursor:pointer}
-  & .standard{padding:0;row-gap:0}
-  & .standard:not(.opened)>:not(.index-row){display:none}
+}
+body.homepage :is(#other-publications,#other-projects){
+  & .standard:has(>.index-row){padding:0;row-gap:0}
+  & .standard:not(.opened)>.index-row~*{display:none}
   & .index-row{display:grid;width:100%;grid-template-columns:99px 1fr 20px;align-items:center;gap:18px;text-align:left;grid-column:1/-1;color:var(--ink);background:none;padding:17px 0;border:0;font:bold 17px/1.45 var(--font-text)}
   & .index-row:hover,& .opened .index-row{color:var(--accent)}
   & .index-venue{font:bold 12px/1.4 var(--font-text);color:var(--accent)}
   & .index-row svg{width:18px;height:18px;transition:transform .2s;color:var(--accent)}
   & .opened svg:first-of-type:not(.resource-links svg,.zoom svg){transform:rotate(45deg)}
-  & .work-body .work-kicker,& .work-body h3{display:none}
+  & .index-row~.work-body :is(.work-kicker,h3){display:none}
   & .figure,& .work-body{padding-bottom:20px}
-  & .summary summary{display:none}
+  & .index-row~.work-body .summary summary{display:none}
 }
 body.homepage.dark select{color-scheme:dark}
 body.homepage .about-copy p:last-of-type{max-width:97%;text-wrap:balance}
@@ -1315,11 +1317,13 @@ body.homepage .intro-card .about-copy p:nth-child(2) a:last-child{margin-right:-
   body.homepage #other-publications{
     & .search{flex-wrap:wrap;justify-content:space-between;gap:9px;font-size:13px;padding:10px 0 14px}
     & .search label{flex-basis:100%;font-size:16px}
+  }
+  body.homepage :is(#other-publications,#other-projects){
     & .index-row{grid-template-columns:minmax(0,1fr) 20px;gap:4px 12px;font-size:16px;padding:14px 0}
     & .index-row svg{grid-column:2;grid-row:1/3}
     & .index-venue br{display:none}
     & .index-venue{display:flex;gap:5px}
-    & .standard{padding:0;gap:0}
+    & .standard:has(>.index-row){padding:0;gap:0}
     & .figure{padding-bottom:12px}
   }
   body.homepage #publications .section-note{font-size:11px}
@@ -1339,7 +1343,7 @@ body.homepage .intro-card .about-copy p:nth-child(2) a:last-child{margin-right:-
 }
 .index-venue .sep{display:none}
 @media(max-width:635px){
- body.homepage #other-publications .index-venue{display:block}
+ body.homepage :is(#other-publications,#other-projects) .index-venue{display:block}
  .index-venue .sep{display:inline}
  body.homepage .profile .affiliation{text-wrap:balance}
  body.homepage .field{max-width:128px;text-wrap:balance;font-size:9px}
@@ -1393,7 +1397,7 @@ body.homepage .experience-item .position,body.homepage #experience .experience-i
 body.homepage .experience-item .topic{color:var(--ink);font-size:15px;margin-top:4px}
 body.homepage #publications .caption{justify-content:center;padding:8px 0 0}
 body.homepage #publications .caption em{font-size:14px}
-body.homepage #other-publications .index-venue{font-weight:700}
+body.homepage :is(#other-publications,#other-projects) .index-venue{font-weight:700}
 @media(min-width:1500px){
  .meadow:before{width:100%;background-size:100% 100%}
 }
